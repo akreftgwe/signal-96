@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NO SIGNAL</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="scene">
+        <div id="stage">
+            <!-- Вид 1: Главная комната -->
+            <div id="view-room" class="view active">
+                <img id="room" src="assets/room.png" alt="Room Scene">
+                
+                <!-- Экран монитора -->
+                <div id="monitor" class="interactive-object">
+                    <canvas id="screen"></canvas>
+                    <div class="crt-overlay"></div>
+                    <div class="glass-glare"></div>
+                    
+                    <div class="osd-text top-left">CH 03</div>
+                    <div class="osd-text top-right">NO SIGNAL</div>
+                    <div class="osd-text bottom-right">REC ●</div>
+                </div>
+
+                <!-- Папка с документами на столе -->
+                <div id="docs-hotspot" class="interactive-object" title="Изучить документы"></div>
+
+                <!-- Кнопка разворота назад -->
+                <button id="btn-turn-back" class="nav-btn">Повернуться назад ⤶</button>
+            </div>
+
+            <!-- Вид 2: Архив с ящиком -->
+            <div id="view-archive" class="view">
+                <img id="archive-bg" src="assets/archive.png" alt="Archive Scene" onerror="this.style.display='none'; document.getElementById('archive-placeholder').style.display='flex';">
+                
+                <div id="archive-placeholder" class="archive-placeholder">
+                    <div id="black-box" class="hotspot-box interactive-object" title="Черный ящик">
+                        <div class="box-label">ЧЁРНЫЙ ЯЩИК</div>
+                    </div>
+                </div>
+
+                <button id="btn-turn-front" class="nav-btn">Вернуться к столу ⤷</button>
+            </div>
+
+            <!-- Модальное окно терминала ПК -->
+            <div id="pc-fullscreen-modal" class="modal">
+                <div class="modal-content">
+                    <button id="btn-close-pc" class="close-btn">ESC [ЗАКРЫТЬ ТЕРМИНАЛ]</button>
+                    <div class="modal-terminal">
+                        <div class="terminal-header">> TERMINAL v1.04 -- ACCESS CONTROL SYSTEM</div>
+                        <div class="terminal-body"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Модальное окно просмотра документов -->
+            <div id="docs-modal" class="modal">
+                <div class="modal-content doc-paper">
+                    <button id="btn-close-docs" class="close-btn">[ЗАКРЫТЬ ДОКУМЕНТ]</button>
+                    <div class="doc-header">
+                        <h2>DEPARTMENT OF SPECIAL INVESTIGATIONS</h2>
+                        <span class="stamp">CLASSIFIED / СЕКРЕТНО</span>
+                    </div>
+                    <div class="doc-body">
+                        <p><strong>ОБЪЕКТ:</strong> Проект "Сигнал-96"</p>
+                        <p><strong>ДАТА ЗАПИСИ:</strong> 31 Июля 1996 г.</p>
+                        <hr>
+                        <p>Наблюдается сбой синхронизации частот на главном терминале. Доступ к управлению блокирован до полного переучета протоколов безопасности.</p>
+                        <p>Все материалы архива помещены под <span class="redacted">████████████</span> замок.</p>
+                        <p>Инструкции по восстановлению отправлены оператору <span class="redacted">███████</span>. Ожидайте сеанса связи.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #000000;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+#scene {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+}
+
+#stage {
+    position: relative;
+    width: 100vw;
+    height: 56.25vw;
+    max-height: 100vh;
+    max-width: 177.78vh;
+    overflow: hidden;
+}
+
+.view {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.view.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#room, #archive-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+}
+
+/* ЕДИНЫЙ СТИЛЬ ДЛЯ ВСЕХ ИНТЕРАКТИВНЫХ ОБЪЕКТОВ */
+.interactive-object {
+    cursor: pointer;
+    transition: outline 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.interactive-object:hover {
+    outline: 2px solid #00ff66 !important;
+    box-shadow: 0 0 15px rgba(0, 255, 102, 0.5), inset 0 0 10px rgba(0, 255, 102, 0.2) !important;
+}
+
+/* Монитор ПК */
+#monitor {
+    position: absolute;
+    left: 38.3%;
+    top: 22.2%;
+    width: 25.1%;
+    height: 28.6%;
+    overflow: hidden;
+    border-radius: 6px / 10px;
+    background: #020202;
+}
+
+/* Ровная прямая зона под стопку документов справа */
+#docs-hotspot {
+    position: absolute;
+    left: 68%;
+    top: 50%;
+    width: 30%;
+    height: 35%;
+    border-radius: 4px;
+}
+
+#screen {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+}
+
+.crt-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: 
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.45) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+    background-size: 100% 3px, 6px 100%;
+    box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9);
+}
+
+.glass-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at 30% 20%, 
+        rgba(255, 255, 255, 0.08) 0%, 
+        rgba(255, 255, 255, 0.01) 50%, 
+        transparent 80%
+    );
+}
+
+.osd-text {
+    position: absolute;
+    color: #00ff66;
+    font-size: 11px;
+    font-weight: bold;
+    text-shadow: 0 0 4px rgba(0, 255, 102, 0.8);
+    pointer-events: none;
+    letter-spacing: 1px;
+    z-index: 10;
+    opacity: 0.85;
+}
+
+.top-left { top: 8px; left: 10px; }
+.top-right { top: 8px; right: 10px; color: #ff3333; text-shadow: 0 0 4px rgba(255, 51, 51, 0.8); }
+.bottom-left { bottom: 8px; left: 10px; }
+.bottom-right { bottom: 8px; right: 10px; color: #ff3333; animation: blink 1.2s infinite; }
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+}
+
+.nav-btn {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 10, 10, 0.85);
+    color: #00ff66;
+    border: 1px solid #00ff66;
+    padding: 10px 22px;
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    z-index: 50;
+    border-radius: 3px;
+}
+
+.nav-btn:hover {
+    background: #00ff66;
+    color: #000;
+    box-shadow: 0 0 15px rgba(0, 255, 102, 0.6);
+}
+
+.archive-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #070709;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hotspot-box {
+    width: 220px;
+    height: 220px;
+    background: #0d0d0d;
+    border: 2px solid #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.box-label {
+    color: #555;
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+/* МОДАЛЬНЫЕ ОКНА */
+.modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 100;
+}
+
+.modal.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    width: 80%;
+    height: 80%;
+    background: #050805;
+    border: 2px solid #00ff66;
+    box-shadow: 0 0 30px rgba(0, 255, 102, 0.2);
+    padding: 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.close-btn {
+    position: absolute;
+    top: -35px;
+    right: 0;
+    background: transparent;
+    border: none;
+    color: #00ff66;
+    font-family: monospace;
+    cursor: pointer;
+}
+
+.close-btn:hover {
+    text-decoration: underline;
+}
+
+.terminal-header {
+    border-bottom: 1px solid #00ff66;
+    padding-bottom: 10px;
+    color: #00ff66;
+    font-size: 14px;
+}
+
+.terminal-body {
+    padding-top: 20px;
+    color: #00cc52;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.blink-cursor {
+    animation: blink 1s infinite;
+}
+
+/* Стиль секретного документа */
+.doc-paper {
+    background: #e8e3d5 !important;
+    border: 1px solid #aaa !important;
+    color: #111 !important;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.9) !important;
+    font-family: 'Courier New', Courier, monospace;
+    padding: 40px !important;
+    max-width: 650px;
+    height: auto !important;
+    max-height: 85vh;
+}
+
+.doc-paper .close-btn {
+    color: #ff3333;
+}
+
+.doc-header {
+    text-align: center;
+    border-bottom: 2px solid #333;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.doc-header h2 {
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.stamp {
+    display: inline-block;
+    margin-top: 8px;
+    border: 2px solid #b30000;
+    color: #b30000;
+    padding: 4px 12px;
+    font-weight: bold;
+    transform: rotate(-3deg);
+    font-size: 14px;
+}
+
+.doc-body p {
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.doc-body hr {
+    border: none;
+    border-top: 1px solid #888;
+    margin: 15px 0;
+}
+
+.redacted {
+    background: #000;
+    color: #000;
+    padding: 0 4px;
+}
