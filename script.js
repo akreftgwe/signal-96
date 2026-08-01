@@ -6,7 +6,15 @@ class AudioEngine {
     constructor() {
         this.ctx = null;
         this.isInitialized = false;
+
+        // --- MP3 ТРЕКИ И НАСТРОЙКИ ---
+        this.track1 = new Audio('assets/track1.mp3');
+        this.track2 = new Audio('assets/track2.mp3');
         
+        this.pauseAfterTrack1 = 60;  // 1 минута паузы после 1-го трека
+        this.pauseAfterTrack2 = 120; // 2 минуты паузы после 2-го трека
+        
+        // --- ФОНОВЫЙ СИНТЕЗИРОВАННЫЙ ЭМБИЕНТ ---
         this.humOsc = null;
         this.humGain = null;
         this.staticFilter = null;
@@ -19,26 +27,48 @@ class AudioEngine {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         this.ctx = new AudioContext();
         
-        this.setupAmbientAudio();
+        // 1. Запуск динамического фонового гула
+        this.setupAmbientHum();
+        
+        // 2. Настройка громкости MP3-треков (0.3)
+        this.track1.volume = 0.3;
+        this.track2.volume = 0.3;
+
+        // 3. Логика чередования MP3-треков
+        this.track1.addEventListener('ended', () => {
+            setTimeout(() => {
+                this.track2.play().catch(e => console.log(e));
+            }, this.pauseAfterTrack1 * 1000);
+        });
+
+        this.track2.addEventListener('ended', () => {
+            setTimeout(() => {
+                this.track1.play().catch(e => console.log(e));
+            }, this.pauseAfterTrack2 * 1000);
+        });
+
+        // 4. Первый запуск музыки через 1 минуту
+        this.startSequence();
+
         this.isInitialized = true;
     }
 
-    // Инициализация непрерывного фонового аудио
-    setupAmbientAudio() {
+    // Фоновый гул электричества и шума в комнате
+    setupAmbientHum() {
         const now = this.ctx.currentTime;
 
-        // 1. Низкочастотный гул (Hum)
+        // Низкочастотный гул
         this.humOsc = this.ctx.createOscillator();
         this.humGain = this.ctx.createGain();
         this.humOsc.type = 'sine';
         this.humOsc.frequency.setValueAtTime(50, now);
-        this.humGain.gain.setValueAtTime(0.015, now);
+        this.humGain.gain.setValueAtTime(0.025, now);
 
         this.humOsc.connect(this.humGain);
         this.humGain.connect(this.ctx.destination);
         this.humOsc.start();
 
-        // 2. Фоновый шум помех (Static Noise)
+        // Белый шум / шуршание эфира
         const bufferSize = this.ctx.sampleRate * 2;
         const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const output = buffer.getChannelData(0);
@@ -56,7 +86,7 @@ class AudioEngine {
         this.staticFilter.frequency.setValueAtTime(800, now);
 
         this.staticGain = this.ctx.createGain();
-        this.staticGain.gain.setValueAtTime(0.008, now);
+        this.staticGain.gain.setValueAtTime(0.014, now);
 
         whiteNoise.connect(this.staticFilter);
         this.staticFilter.connect(this.staticGain);
@@ -64,29 +94,35 @@ class AudioEngine {
         whiteNoise.start();
     }
 
-    // Переключение характера фонового эмбиента под текущую локацию
+    // Переключение характера шума (Комната / Архив)
     setAmbientMode(mode) {
         if (!this.isInitialized) return;
         const now = this.ctx.currentTime;
 
         if (mode === 'archive') {
-            // ЭМБИЕНТ АРХИВА: Глухой, давящий гул подвала (32 Гц) и заглушенные низкие помехи
+            // Подвальный глухой гул
             this.humOsc.frequency.exponentialRampToValueAtTime(32, now + 0.6);
-            this.humGain.gain.linearRampToValueAtTime(0.035, now + 0.6);
+            this.humGain.gain.linearRampToValueAtTime(0.045, now + 0.6);
 
             this.staticFilter.frequency.exponentialRampToValueAtTime(220, now + 0.6);
-            this.staticGain.gain.linearRampToValueAtTime(0.014, now + 0.6);
+            this.staticGain.gain.linearRampToValueAtTime(0.02, now + 0.6);
         } else {
-            // ЭМБИЕНТ КОМНАТЫ С ПК: Звук работающего монитора (50 Гц) и открытого пространства
+            // Стандартный гул у монитора
             this.humOsc.frequency.exponentialRampToValueAtTime(50, now + 0.6);
-            this.humGain.gain.linearRampToValueAtTime(0.015, now + 0.6);
+            this.humGain.gain.linearRampToValueAtTime(0.025, now + 0.6);
 
             this.staticFilter.frequency.exponentialRampToValueAtTime(800, now + 0.6);
-            this.staticGain.gain.linearRampToValueAtTime(0.008, now + 0.6);
+            this.staticGain.gain.linearRampToValueAtTime(0.014, now + 0.6);
         }
     }
 
-    // Звук шороха одежды при переключении
+    startSequence() {
+        setTimeout(() => {
+            this.track1.play().catch(e => console.log("Аудио ожидание взаимодействия:", e));
+        }, 60000);
+    }
+
+    // Звук шороха при смене комнат
     playRustleOnly() {
         if (!this.isInitialized) return;
         const now = this.ctx.currentTime;
@@ -120,6 +156,7 @@ class AudioEngine {
         noise.stop(now + duration);
     }
 
+    // Звук перелистывания бумаги
     playPaperSound() {
         if (!this.isInitialized) return;
         const now = this.ctx.currentTime;
@@ -151,6 +188,7 @@ class AudioEngine {
         noise.stop(now + duration);
     }
 
+    // Писк терминала
     playTerminalBeep() {
         if (!this.isInitialized) return;
         const osc = this.ctx.createOscillator();
@@ -237,23 +275,20 @@ class NavigationSystem {
     }
 
     initEvents() {
-        // Переход в Архив -> играет шорох + эмбиент переключается на подвальный
         this.btnTurnBack.addEventListener('click', () => {
             audio.playRustleOnly();
-            audio.setAmbientMode('archive');
+            audio.setAmbientMode('archive'); // Переключаем на подвальный гул
             this.viewRoom.classList.remove('active');
             this.viewArchive.classList.add('active');
         });
 
-        // Возврат к столу -> играет шорох + эмбиент возвращается к комнатному
         this.btnTurnFront.addEventListener('click', () => {
             audio.playRustleOnly();
-            audio.setAmbientMode('room');
+            audio.setAmbientMode('room'); // Возвращаем гул монитора
             this.viewArchive.classList.remove('active');
             this.viewRoom.classList.add('active');
         });
 
-        // Открытие ПК
         this.monitor.addEventListener('click', () => {
             audio.playTerminalBeep();
             this.pcModal.classList.add('active');
@@ -264,7 +299,6 @@ class NavigationSystem {
             this.pcModal.classList.remove('active');
         });
 
-        // Открытие документов
         this.docsHotspot.addEventListener('click', () => {
             audio.playPaperSound();
             this.docsModal.classList.add('active');
@@ -290,7 +324,7 @@ class NavigationSystem {
             <p>> СИНХРОНИЗАЦИЯ ЧАСТОТЫ: В ПРОЦЕССЕ...</p>
             <br>
             <p style="color: #ffff33;">[УВЕДОМЛЕНИЕ]: ВОССТАНОВЛЕНИЕ КАНАЛА СВЯЗИ ЗАПЛАНИРОВАНО НА:</p>
-            <p style="font-size: 20px; font-weight: bold; color: #00ff66; margin: 10px 0;">03.08.2026 // 00:00 UTC</p>
+            <p style="font-size: 20px; font-weight: bold; color: #00ff66; margin: 10px 0;">02.08.2026 // 00:00 UTC</p>
             <br>
             <p>> Не предпринимайте попыток отключения терминала.</p>
             <p class="blink-cursor">> Ожидание передачи сигнала... _</p>
