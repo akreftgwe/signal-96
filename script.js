@@ -277,14 +277,14 @@ class NavigationSystem {
     initEvents() {
         this.btnTurnBack.addEventListener('click', () => {
             audio.playRustleOnly();
-            audio.setAmbientMode('archive'); // Переключаем на подвальный гул
+            audio.setAmbientMode('archive');
             this.viewRoom.classList.remove('active');
             this.viewArchive.classList.add('active');
         });
 
         this.btnTurnFront.addEventListener('click', () => {
             audio.playRustleOnly();
-            audio.setAmbientMode('room'); // Возвращаем гул монитора
+            audio.setAmbientMode('room');
             this.viewArchive.classList.remove('active');
             this.viewRoom.classList.add('active');
         });
@@ -324,7 +324,7 @@ class NavigationSystem {
             <p>> СИНХРОНИЗАЦИЯ ЧАСТОТЫ: В ПРОЦЕССЕ...</p>
             <br>
             <p style="color: #ffff33;">[УВЕДОМЛЕНИЕ]: ВОССТАНОВЛЕНИЕ КАНАЛА СВЯЗИ ЗАПЛАНИРОВАНО НА:</p>
-            <p style="font-size: 20px; font-weight: bold; color: #00ff66; margin: 10px 0;">02.08.2026 // 00:00 UTC</p>
+            <p style="font-size: 20px; font-weight: bold; color: #00ff66; margin: 10px 0;">03.08.2026 // 00:00 UTC</p>
             <br>
             <p>> Не предпринимайте попыток отключения терминала.</p>
             <p class="blink-cursor">> Ожидание передачи сигнала... _</p>
